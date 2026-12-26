@@ -18,10 +18,18 @@ cd "$APP_DIR/frontend"
 npm ci --no-audit --no-fund
 npm run build
 
-sudo systemctl restart krikbuzz
+# Install or refresh both systemd units (safe to run every time).
+for unit in krikbuzz krikbuzz-sim; do
+  sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$(whoami)|g" "$APP_DIR/deploy/$unit.service" \
+    | sudo tee "/etc/systemd/system/$unit.service" >/dev/null
+done
+sudo systemctl daemon-reload
+sudo systemctl enable -q krikbuzz krikbuzz-sim
+sudo systemctl restart krikbuzz krikbuzz-sim
 sleep 2
 if curl -fsS http://127.0.0.1:8000/api/health >/dev/null; then
   echo "App is up: $(curl -s http://127.0.0.1:8000/api/health)"
+  echo "Simulator: $(systemctl is-active krikbuzz-sim)  (logs: sudo journalctl -u krikbuzz-sim -n 20 --no-pager)"
 else
   echo "Health check failed. Logs: sudo journalctl -u krikbuzz -n 50 --no-pager" >&2
   exit 1

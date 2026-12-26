@@ -1,0 +1,19 @@
+# Installed by update.sh as /etc/systemd/system/krikbuzz-sim.service. __APP_DIR__ and __USER__ are filled in.
+# Bowls one demo ball every 2.5 s, forever. A Redis lock makes sure only one simulator runs,
+# even if a second copy is started by mistake.
+[Unit]
+Description=Krikbuzz Live demo match simulator
+After=network.target postgresql.service redis-server.service krikbuzz.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+User=__USER__
+Group=__USER__
+WorkingDirectory=__APP_DIR__/backend
+ExecStart=__APP_DIR__/backend/.venv/bin/python manage.py run_simulator
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

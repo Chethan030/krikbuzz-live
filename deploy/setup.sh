@@ -67,13 +67,7 @@ sudo rm -f /etc/nginx/sites-enabled/default
 # Nginx (www-data) must be able to walk into the app folder to read the built files.
 chmod o+x "$HOME" "$APP_DIR" "$APP_DIR/frontend" "$APP_DIR/backend" 2>/dev/null || true
 
-step "systemd service"
-sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$APP_USER|g" "$APP_DIR/deploy/krikbuzz.service" \
-  | sudo tee /etc/systemd/system/krikbuzz.service >/dev/null
-sudo systemctl daemon-reload
-sudo systemctl enable krikbuzz
-
-step "Build and start the app"
+step "Build, install systemd services (app + simulator) and start"
 bash "$APP_DIR/deploy/update.sh"
 
 step "HTTPS certificate (Let's Encrypt)"
