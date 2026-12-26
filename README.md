@@ -54,7 +54,7 @@ Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_
 | M5 Chat + moderation | Not started |
 | M6 AI commentary + ask | Not started |
 | M7 Quality | In progress |
-| Deploy (HTTPS, Nginx, systemd, test WebSocket) | Done |
+| Deploy (HTTPS, Nginx, systemd, test WebSocket) | Done, live and verified (admin + fan login) |
 | G1 Two instances / G2 Innings summary | Not started |
 
 ## AI usage log
