@@ -98,7 +98,23 @@ def build_script(seed=SEED):
     rng = random.Random(seed)
     first, s1 = _play_innings(rng, 1, TEAMS[0], TEAMS[1])
     second, _ = _play_innings(rng, 2, TEAMS[1], TEAMS[0], target=s1.runs + 1)
-    return first + second
+    balls = first + second
+    for i, d in enumerate(balls):  # the last ball of each over (an innings can also end mid-over)
+        nxt = balls[i + 1] if i + 1 < len(balls) else None
+        d["ends_over"] = nxt is None or (nxt["innings"], nxt["over"]) != (d["innings"], d["over"])
+    return balls
+
+
+def over_list(script):
+    """Every over in script order as (innings, over), plus the script index where each one starts."""
+    overs, starts = [], {}
+    for i, d in enumerate(script):
+        key = (d["innings"], d["over"])
+        if key not in starts:
+            starts[key] = i
+            overs.append(key)
+    return overs, starts
 
 
 SCRIPT = build_script()
+OVERS, OVER_START = over_list(SCRIPT)

@@ -32,6 +32,7 @@ class Ball(models.Model):
     extra_type = models.CharField(max_length=10, blank=True, default="")  # "", "wide", "noball"
     is_legal = models.BooleanField(default=True)
     is_wicket = models.BooleanField(default=False)
+    ends_over = models.BooleanField(default=False)  # last ball of its over: predictions for it get scored
     commentary = models.TextField(blank=True, default="")
     score_runs = models.PositiveIntegerField()
     score_wickets = models.PositiveSmallIntegerField()
@@ -64,6 +65,7 @@ class Ball(models.Model):
             "extra_type": self.extra_type or None,
             "is_legal": self.is_legal,
             "is_wicket": self.is_wicket,
+            "ends_over": self.ends_over,
             "total_runs": self.runs + self.extras,
             "commentary": self.commentary,
             "score": {
