@@ -34,9 +34,12 @@ def make_lock():
 
 async def run(lock, interval=INTERVAL, max_balls=None):
     produced = 0
+    said_waiting = False
     while max_balls is None or produced < max_balls:
         if not await lock.acquire():
-            log.info("another simulator holds the lock; waiting")
+            if not said_waiting:
+                log.info("another simulator holds the lock; waiting")
+                said_waiting = True
             await asyncio.sleep(interval)
             continue
         log.info("simulator lock acquired")
