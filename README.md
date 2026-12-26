@@ -2,7 +2,9 @@
 
 Live cricket scores, next-over predictions, fan chat and AI commentary, all served from one URL.
 
-**Live link:** _coming after first deploy_
+**Live link:** https://krikbuzz-live.opik.net
+
+Repo: https://github.com/Chethan030/krikbuzz-live
 
 ## Run locally
 ```bash
@@ -19,6 +21,19 @@ cd frontend && npm install && npm run dev
 Or run `npm run build` in `frontend/`; Django then serves the built app at http://127.0.0.1:8000/.
 
 Tests: `cd backend && .venv/bin/pytest`
+
+## Deploy (one Ubuntu 24.04 EC2 server)
+Nginx (HTTPS, WebSocket upgrade on `/ws`) → Daphne under systemd → local PostgreSQL + Redis. Files are in `deploy/`.
+```bash
+# first time, on the server
+git clone https://github.com/Chethan030/krikbuzz-live.git ~/krikbuzz-live
+cd ~/krikbuzz-live && bash deploy/setup.sh krikbuzz-live.opik.net
+# every later deploy
+cd ~/krikbuzz-live && bash deploy/update.sh
+```
+`setup.sh` adds 2 GB swap, installs packages, creates the database, writes `backend/.env` (secrets, never in git), configures Nginx + systemd and gets a Let's Encrypt certificate. Logs: `sudo journalctl -u krikbuzz -f`.
+
+Test WebSocket: `wss://krikbuzz-live.opik.net/ws/ping` sends `{"type":"hello"}` and echoes any JSON as `{"type":"pong","echo":...}`.
 
 ## Test logins
 Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_PASSWORD` in production).
@@ -39,7 +54,9 @@ Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_
 | M5 Chat + moderation | Not started |
 | M6 AI commentary + ask | Not started |
 | M7 Quality | In progress |
+| Deploy (HTTPS, Nginx, systemd, test WebSocket) | Done |
 | G1 Two instances / G2 Innings summary | Not started |
 
 ## AI usage log
 - Claude Code (Claude Opus) used to scaffold the project, auth and tests, following CLAUDE.md. All code reviewed and tested by me.
+- Claude Code wrote the deploy scripts (Nginx, systemd, setup/update) and the test WebSocket; I ran them on my server and checked the live URL.

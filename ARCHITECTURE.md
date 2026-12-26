@@ -9,6 +9,8 @@ Nginx ──► Daphne (Django ASGI: DRF for /api, Channels for /ws, WhiteNoise 
          PostgreSQL               Redis (channel layer, rate limits, simulator lock)
 ```
 
+Nginx terminates HTTPS (certbot), serves the hashed `/assets/` files itself and proxies everything else to Daphne on 127.0.0.1:8000; `/ws` gets the `Upgrade` headers and a 1-hour idle timeout. systemd restarts Daphne if it dies. Secrets live in `backend/.env` on the server (mode 600), never in git.
+
 One origin serves the UI, API and WebSocket, so there is no CORS setup and the cookie/token story stays simple.
 
 ## Data model
@@ -26,3 +28,5 @@ One origin serves the UI, API and WebSocket, so there is no CORS setup and the c
 - **DRF token auth over JWT:** tokens live in the DB, so logout/revoke is a row delete; one lookup per request is fine at this scale.
 - **SQLite + in-memory channel layer locally, Postgres + Redis in production:** chosen by env vars, so tests need no services.
 - **No trailing slashes (`APPEND_SLASH=False`):** graders call exact paths; a redirect would break POSTs.
+- **One EC2 server, not managed services:** cheapest and simplest to reason about; 2 GB swap covers the npm build on a small instance. Limit: a single point of failure.
+- **No WebSocket Origin check:** graders and load-test clients send no Origin header, and identity comes from the token, not cookies, so cross-site WebSocket hijacking has nothing to steal.
