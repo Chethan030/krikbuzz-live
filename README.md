@@ -55,7 +55,7 @@ Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_
 | M1 Auth (fan/admin, Bearer tokens) | Done |
 | M2 Ball feed (seq, runs, wickets, legal-ball overs, run rate) | Done |
 | M3 Realtime + replay (no gaps, no duplicates, auto reconnect) | Done |
-| M4 Predictions + leaderboard | Not started |
+| M4 Predictions + leaderboard (next over, locked when it starts, 10/3 points, live board) | Done |
 | M5 Chat + moderation | Not started |
 | M6 AI commentary + ask | Not started |
 | M7 Quality | In progress |
@@ -66,3 +66,4 @@ Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_
 - Claude Code (Claude Opus) used to scaffold the project, auth and tests, following CLAUDE.md. All code reviewed and tested by me.
 - Claude Code wrote the deploy scripts (Nginx, systemd, setup/update) and the test WebSocket; I ran them on my server and checked the live URL.
 - Claude Code wrote the scoring rules, seeded demo script, simulator with Redis lock, `/ws` replay-then-live consumer and the scoreboard UI, plus tests for wides, no-balls, wickets, overs, looping and reconnect replay. Verified with the test suite and a local smoke test (Daphne + 2 simulators + Redis: reconnect replay had no gaps or duplicates, second simulator waited on the lock).
+- Claude Code wrote M4: the `predictions` app (row lock + DB unique constraint, idempotent scoring inside the ball transaction, leaderboard) and the prediction panel UI, with tests for late, duplicate, future and invalid predictions, scoring and pruning. Verified with the backend test suite, frontend lint and build.

@@ -20,7 +20,8 @@ One origin serves the UI, API and WebSocket, so there is no CORS setup and the c
 | Token | key, user | DRF authtoken, sent as `Authorization: Bearer <key>` |
 | Match | id ("demo"), teams, current_cycle, script_pos, last_seq | Row is locked (`SELECT … FOR UPDATE`) while a ball is added, so seq can never repeat |
 | Ball | match, seq (unique per match), cycle, innings, over, ball_in_over, runs, extras, extra_type, is_legal, is_wicket, commentary, score_runs/wickets/legal_balls, target | Score after the ball is stored on the ball, so any ball can be shown alone; only the last 3 cycles are kept |
-| Prediction | user, match, cycle, innings, over, bucket, points | _M4_; DB unique on (user, match, cycle, innings, over) |
+| Prediction | user, match, cycle, innings, over (0-based), bucket, over_runs, points | DB unique on (user, match, cycle, innings, over); points NULL = not scored yet; pruned with old cycles |
+| Score | user, match, points, predictions, exact | One row per fan per match, the leaderboard; survives pruning |
 | ChatMessage | user, match, text, created_at | _M5_ |
 | CommentaryCache | content_hash, text | _M6_; one LLM call per distinct ball |
 
@@ -39,6 +40,24 @@ run_simulator (systemd: krikbuzz-sim)            admin POST /simulate
 - **Replay then live, no gaps, no duplicates:** on connect the consumer (1) joins the group, (2) sends every stored ball with seq > since from the DB, (3) then forwards live balls. Live balls that arrive during the replay wait in the consumer's queue, because Channels handles one message per consumer at a time. Any live ball with seq <= the last one sent is dropped; if a live ball skips ahead, the missing seqs are read from the DB first.
 - **Frontend** (`useMatchFeed.js`) remembers the last seq and reconnects with `since=<last seq>` with 1–10 s backoff; it also drops seq <= last seen.
 
+## Predictions (M4)
+```
+fan POST /predictions {innings, over, bucket}
+   │ BEGIN; lock Match row (same lock as adding a ball)
+   │ open over = first over not started yet (after the last over: over 0 of the next cycle)
+   │ target != open over → 409 if already started ("locked"), 400 if further ahead
+   │ INSERT Prediction → unique (user, match, cycle, innings, over) → 409 on duplicate
+   ▼ COMMIT → 201
+
+advance() saves the last ball of an over (ends_over = true), same transaction:
+   over_runs = sum(runs + extras) of that over → bucket "0-5" / "6-10" / "11+"
+   UPDATE predictions WHERE points IS NULL → 10 same bucket, 3 adjacent, 0 otherwise
+   Score += points (F() expression, no read-modify-write)
+```
+- **Lock is the main guard, unique constraint the backstop:** because a fan's insert and a new ball take the same row lock, "is the over still open?" and "save the pick" cannot be split by a ball. Two quick taps from the same fan both pass the check, and the DB rejects the second one.
+- **Idempotent scoring:** only rows with `points IS NULL` are scored, so running `score_over` twice adds nothing.
+- **Leaderboard refresh:** ball messages carry `ends_over`; the UI refetches the board and its picks when the over changes or ends. No extra WebSocket message types, so the grader's "every message is a ball" rule holds.
+
 ## Trade-offs
 - **DRF token auth over JWT:** tokens live in the DB, so logout/revoke is a row delete; one lookup per request is fine at this scale.
 - **SQLite + in-memory channel layer locally, Postgres + Redis in production:** chosen by env vars, so tests need no services.
@@ -48,3 +67,5 @@ run_simulator (systemd: krikbuzz-sim)            admin POST /simulate
 - **Simulator as its own process, not inside Daphne:** web workers can restart or scale without bowling twice; the Redis lock covers accidental double starts. Cost: one more systemd unit.
 - **Score stored on every ball (denormalized):** a fan joining mid-match gets the exact score from one row instead of summing all balls; it is safe because balls are never edited.
 - **Admin simulate shares the same lock-the-row path:** manual and automatic balls interleave safely in one seq order.
+- **Score table instead of summing predictions:** the leaderboard is one indexed query, and points survive when old cycles' predictions are pruned. Cost: two writes per scored over, kept in one transaction.
+- **Scoring inside the ball transaction:** a ball and its scores commit together, so a crash can never leave an over half scored. Cost: a slightly longer lock on the last ball of an over (one UPDATE per over).
