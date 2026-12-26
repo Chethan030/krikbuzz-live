@@ -181,3 +181,20 @@ export function overSummaries(balls, innings) {
   }
   return overs.reverse()
 }
+
+// Result line once the 2nd innings is over, else null. Same end rules as the server script:
+// the chase ends when the target is reached, at 10 wickets, or when the overs run out.
+export function matchResult(score, oversPerInnings, batting, bowling) {
+  const c = chase(score, oversPerInnings)
+  if (!c) return null
+  if (c.need === 0) {
+    const left = 10 - score.wickets
+    return `${batting} won by ${left} wicket${left === 1 ? '' : 's'}`
+  }
+  if (c.ballsLeft === 0 || score.wickets >= 10) {
+    const margin = c.need - 1
+    if (margin === 0) return 'Match tied'
+    return `${bowling} won by ${margin} run${margin === 1 ? '' : 's'}`
+  }
+  return null
+}

@@ -8,6 +8,7 @@ import {
   cycleBalls,
   economy,
   inningsCard,
+  matchResult,
   notOutBatters,
   oversText,
   overSummaries,
@@ -197,4 +198,15 @@ test('over summaries: newest first, runs and wickets per over, last over can be 
   assert.deepEqual([current.over, current.runs, current.complete, current.bowler], [1, 2, false, 'Y'])
   assert.deepEqual([first.over, first.runs, first.wickets, first.complete, first.balls.length], [0, 12, 1, true, 7])
   assert.equal(first.score.runs, 12)
+})
+
+test('match result: chased, defended, tied, or still going', () => {
+  const s = (runs, wickets, legal) => ({ runs, wickets, legal_balls: legal, target: 121 })
+  assert.equal(matchResult(s(122, 3, 50), 10, 'B', 'K'), 'B won by 7 wickets')
+  assert.equal(matchResult(s(121, 9, 50), 10, 'B', 'K'), 'B won by 1 wicket')
+  assert.equal(matchResult(s(100, 4, 60), 10, 'B', 'K'), 'K won by 20 runs')
+  assert.equal(matchResult(s(119, 10, 40), 10, 'B', 'K'), 'K won by 1 run')
+  assert.equal(matchResult(s(120, 6, 60), 10, 'B', 'K'), 'Match tied')
+  assert.equal(matchResult(s(90, 2, 40), 10, 'B', 'K'), null)
+  assert.equal(matchResult({ runs: 50, wickets: 1, legal_balls: 30, target: null }, 10, 'K', 'B'), null)
 })

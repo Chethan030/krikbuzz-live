@@ -1,13 +1,14 @@
 // Live ball feed for one match over WebSocket.
-// - First connect asks for the last ~30 balls (replay), then live balls follow.
+// - First connect asks for the last ~150 balls (replay), then live balls follow. One loop of the
+//   demo match is 127 balls, so the whole current loop arrives and the scorecard can be built.
 // - Remembers the last seq it saw; on reconnect it sends since=<last seq>, so the server
 //   replays exactly the missed balls, in order, before live ones.
 // - Drops any ball with seq <= last seen (no duplicates), retries with backoff (1s, 2s, 4s … 10s).
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 
-const FEED_SIZE = 60
-const FIRST_REPLAY = 30
+const FEED_SIZE = 300
+const FIRST_REPLAY = 150
 
 export function wsUrl(matchId, since) {
   const proto = window.location.protocol === 'https:' ? 'wss' : 'ws'
@@ -18,6 +19,7 @@ export default function useMatchFeed(matchId) {
   const [balls, setBalls] = useState([]) // newest first
   const [status, setStatus] = useState('connecting') // connecting | live | reconnecting | error
   const [error, setError] = useState('')
+  const [match, setMatch] = useState(null) // summary: team_a, team_b, overs_per_innings …
   const lastSeq = useRef(null)
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export default function useMatchFeed(matchId) {
     api(`/api/matches/${encodeURIComponent(matchId)}`)
       .then((m) => {
         if (stopped) return
+        setMatch(m)
         const since = Math.max(0, (m.last_seq ?? 0) - FIRST_REPLAY)
         if (lastSeq.current === null) lastSeq.current = since
         connect(lastSeq.current)
@@ -77,5 +80,5 @@ export default function useMatchFeed(matchId) {
     }
   }, [matchId])
 
-  return { balls, latest: balls[0] ?? null, status, error }
+  return { match, balls, latest: balls[0] ?? null, status, error }
 }
