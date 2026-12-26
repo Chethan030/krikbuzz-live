@@ -84,6 +84,7 @@ AI commentary and ask (M6): every ball first shows a template line, then an AI l
 | M7 Quality (contract tests, 50-client load test, responsive layout, loading/empty/error states, labels, live regions, focus outline) | Done |
 | Match page UI (score band with CRR/RRR/target/partnership, Live tab with batters, bowler, this over and commentary by over, full Scorecard tab with extras and fall of wickets, result line) | Done |
 | Navigation bar with login button and separate login page (`#/login`) | Done |
+| Sketched bat-and-ball background animation; phone layout (scrolling tables, compact nav) | Done |
 | Deploy (HTTPS, Nginx, systemd, test WebSocket) | Done, live and verified (admin + fan login) |
 | G1 Two instances / G2 Innings summary | Not started |
 
@@ -97,3 +98,4 @@ AI commentary and ask (M6): every ball first shows a template line, then an AI l
 - Claude Code wrote M7: contract tests for every endpoint (`backend/contract`), the 50-client WebSocket load test with its unit tests (`scripts/`), a small-phone layout and `role="alert"` on error messages, and these docs; it also scanned the git history for secrets (only placeholders, the dev-only `SECRET_KEY` fallback and the demo seed password were found). Verified with the backend test suite (160 passed), the load-test unit tests (now 5 passed), frontend lint and build, and a local load run (50/50 clients, 0 missed seq, worst delay 91 ms, PASS).
 - Claude Code redesigned the match page: a scorecard maths module (`frontend/src/scorecard.js`) with tests, a score band, Live and Scorecard tabs and a two-column layout, plus `overs_per_innings` in the match summary. Verified with the scorecard tests (9 passed), the backend test suite, frontend lint and build, and a server-side render of the panels with the seeded 127-ball match at 7 points (first ball, first wicket, innings break, second innings, result).
 - Claude Code added a navigation bar with a login button and a separate login page using hash routes (`frontend/src/route.js`, with tests). Verified with the frontend tests (12 passed), lint, build and a server-side render of the app on `#/` and `#/login`.
+- Claude Code added a decorative sketched bat-and-ball background (`frontend/src/SketchBackdrop.jsx`, inline SVG + CSS) and phone layout fixes (side-scrolling score tables, compact nav, safe-area padding). Verified with the frontend tests (12 passed), lint, build, a server-side render with and without reduced motion, and headless Chrome screenshots at 1280 px and 375 px wide.

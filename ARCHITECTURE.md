@@ -107,9 +107,12 @@ fan POST /ask {question}
 - `frontend/src/scorecard.js` turns those ball messages into everything on screen: batting and bowling cards, extras, fall of wickets, partnership, overs, the chase equation and the result. It is plain functions with `node --test` tests, so the React parts only draw.
 - Layout: score band on top, then Live / Scorecard tabs (`role="tablist"`, arrow keys); predictions, ask and chat sit in a side column on wide screens and stack below on phones.
 - Navigation: a sticky top bar with the brand, server health and a login button (or the user's name and Log out). `#/login` shows a separate login/sign-up page; `frontend/src/route.js` maps the URL hash to a page, with `node --test` tests. After login the app returns to `#/`; the "Log in to play/chat/ask" hints link to `#/login`.
+- Background: `SketchBackdrop.jsx` draws a hand-drawn style bat swinging at a ball and a ball hitting the stumps, in inline SVG behind the page (`position: fixed`, `z-index: 0`, `aria-hidden`, `pointer-events: none`). Cards are slightly see-through so it shows faintly. With "reduce motion" turned on, the CSS animations stop and the component leaves out the SVG ball-path animation. On phones the rough-pencil SVG filter is turned off to save battery.
+- Phones: score tables sit in `.table-scroll` boxes that scroll sideways instead of widening the page; the nav hides the "Server:" word and the role; inputs use 16px text so iOS does not zoom in.
 
 ## Trade-offs
 - **Hash routes (`#/login`) instead of a router library or real paths:** the server only ever sees `/`, so nginx and WhiteNoise need no "send unknown paths to index.html" rule, back/forward still work, and no new dependency. Cost: URLs show a `#`.
+- **SVG + CSS for the background instead of a video, GIF or animation library:** a few kB, sharp at any size, no new dependency and easy to switch off for reduced motion. Cost: hand-written path coordinates.
 - **Scorecard worked out in the browser, not a new API:** the ball messages already hold batter, bowler, runs, extras and wicket, so no new endpoint or table was needed and the contract stayed the same. Cost: every browser repeats the sums (about 130 balls, so cheap).
 - **No dismissal type or non-striker stored:** the card says "out · bowler X" rather than "c X b Y", and `*` marks who faced the latest ball, not the striker for the next one. Adding them would mean new ball fields and a new script.
 - **DRF token auth over JWT:** tokens live in the DB, so logout/revoke is a row delete; one lookup per request is fine at this scale.
