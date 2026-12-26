@@ -8,13 +8,14 @@ django_asgi_app = get_asgi_application()  # must load before importing consumers
 
 from channels.routing import ProtocolTypeRouter, URLRouter  # noqa: E402
 
-from core.routing import websocket_urlpatterns  # noqa: E402
+from core.routing import websocket_urlpatterns as core_ws  # noqa: E402
+from matches.routing import websocket_urlpatterns as match_ws  # noqa: E402
 
 # No Origin check: the socket only streams public match data and auth is by token, not cookies,
 # and grader / load-test clients often send no Origin header.
 application = ProtocolTypeRouter(
     {
         "http": django_asgi_app,
-        "websocket": URLRouter(websocket_urlpatterns),
+        "websocket": URLRouter(match_ws + core_ws),
     }
 )
