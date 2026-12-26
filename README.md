@@ -85,6 +85,7 @@ AI commentary and ask (M6): every ball first shows a template line, then an AI l
 | Match page UI (score band with CRR/RRR/target/partnership, Live tab with batters, bowler, this over and commentary by over, full Scorecard tab with extras and fall of wickets, result line) | Done |
 | Navigation bar with login button and separate login page (`#/login`) | Done |
 | Sketched bat-and-ball background animation; phone layout (scrolling tables, compact nav) | Done |
+| Sketched loading animation (bat-hit and bowled scenes take turns) | Done |
 | Deploy (HTTPS, Nginx, systemd, test WebSocket) | Done, live and verified (admin + fan login) |
 | G1 Two instances / G2 Innings summary | Not started |
 
@@ -99,3 +100,4 @@ AI commentary and ask (M6): every ball first shows a template line, then an AI l
 - Claude Code redesigned the match page: a scorecard maths module (`frontend/src/scorecard.js`) with tests, a score band, Live and Scorecard tabs and a two-column layout, plus `overs_per_innings` in the match summary. Verified with the scorecard tests (9 passed), the backend test suite, frontend lint and build, and a server-side render of the panels with the seeded 127-ball match at 7 points (first ball, first wicket, innings break, second innings, result).
 - Claude Code added a navigation bar with a login button and a separate login page using hash routes (`frontend/src/route.js`, with tests). Verified with the frontend tests (12 passed), lint, build and a server-side render of the app on `#/` and `#/login`.
 - Claude Code added a decorative sketched bat-and-ball background (`frontend/src/SketchBackdrop.jsx`, inline SVG + CSS) and phone layout fixes (side-scrolling score tables, compact nav, safe-area padding). Verified with the frontend tests (12 passed), lint, build, a server-side render with and without reduced motion, and headless Chrome screenshots at 1280 px and 375 px wide.
+- Claude Code added a sketched loading animation (`frontend/src/Loader.jsx`, timing in `frontend/src/loader.js` with tests) that switches between the bat-hit and bowled scenes, reusing the background drawings (moved to `frontend/src/SketchScenes.jsx`). It replaces the plain "Loading…" text on the app, match and predictions screens. Verified with the frontend tests (15 passed), lint, build, and headless Chrome screenshots at 375 px wide (bat scene at 1.5 s, stumps scene at 5 s).
