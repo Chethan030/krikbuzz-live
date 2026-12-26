@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { api } from './api'
+import AskMatch from './AskMatch'
 import Chat from './Chat'
 import Predictions from './Predictions'
+import useCommentary from './useCommentary'
 import useMatchFeed from './useMatchFeed'
 
 // Short label for a ball chip: W, Wd, Nb+4, 6, • (dot) …
@@ -28,6 +30,7 @@ const STATUS_TEXT = {
 
 export default function LiveMatch({ matchId = 'demo', user }) {
   const { balls, latest, status, error } = useMatchFeed(matchId)
+  const aiLines = useCommentary(matchId) // seq -> AI line, arrives a moment after the ball
   const [simError, setSimError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -118,13 +121,14 @@ export default function LiveMatch({ matchId = 'demo', user }) {
                   {b.over}.{b.ball_in_over}
                 </span>
                 <span className={chipClass(b)}>{ballLabel(b)}</span>
-                <span className="comm">{b.commentary}</span>
+                <span className="comm">{aiLines[b.seq] ?? b.commentary}</span>
               </li>
             ))}
           </ol>
         )}
       </section>
       <Predictions matchId={matchId} user={user} refreshKey={refreshKey} />
+      <AskMatch matchId={matchId} user={user} />
       <Chat key={matchId} matchId={matchId} user={user} />
     </>
   )

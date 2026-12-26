@@ -86,3 +86,11 @@ button.link { background: none; color: var(--brand); text-decoration: underline;
 .chat-form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center; }
 .chat-form .counter { grid-column: 1 / -1; text-align: right; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Ask the match */
+.ask-form { display: flex; gap: 8px; }
+.ask-form input { flex: 1; min-width: 0; }
+.ask-examples { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0; font-size: 0.85rem; }
+.answer { border-left: 3px solid var(--brand); padding: 4px 10px; margin-top: 8px; }
+.answer p { margin: 2px 0; }
+.answer.refused { border-left-color: var(--muted, #888); }
