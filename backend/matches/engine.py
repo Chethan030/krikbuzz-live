@@ -7,6 +7,9 @@ from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.db import transaction
 
+from predictions.models import Prediction
+from predictions.service import score_over
+
 from .models import Ball, Match
 from .script import SCRIPT, TEAMS
 
@@ -34,7 +37,9 @@ def advance(match_id=DEMO_ID, count=1):
             if match.script_pos >= len(SCRIPT):  # end of the script: start a new cycle
                 match.current_cycle += 1
                 match.script_pos = 0
-                Ball.objects.filter(match=match, cycle__lte=match.current_cycle - KEEP_CYCLES).delete()
+                old = match.current_cycle - KEEP_CYCLES
+                Ball.objects.filter(match=match, cycle__lte=old).delete()
+                Prediction.objects.filter(match=match, cycle__lte=old).delete()  # points stay in Score
             d = SCRIPT[match.script_pos]
             match.last_seq += 1
             match.script_pos += 1
@@ -54,6 +59,7 @@ def advance(match_id=DEMO_ID, count=1):
                     extra_type=d["extra_type"] or "",
                     is_legal=d["is_legal"],
                     is_wicket=d["is_wicket"],
+                    ends_over=d["ends_over"],
                     commentary=d["commentary"],
                     score_runs=d["score"]["runs"],
                     score_wickets=d["score"]["wickets"],
@@ -61,6 +67,8 @@ def advance(match_id=DEMO_ID, count=1):
                     target=d["score"]["target"],
                 )
             )
+            if d["ends_over"]:  # same transaction + row lock as the ball: no double scoring
+                score_over(match, match.current_cycle, d["innings"], d["over"])
         match.save(update_fields=["current_cycle", "script_pos", "last_seq"])
     return [b.to_message() for b in created]
 

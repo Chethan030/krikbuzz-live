@@ -4,6 +4,7 @@ from django.urls import path
 from accounts import views as accounts_views
 from core import views as core_views
 from matches import views as match_views
+from predictions import views as prediction_views
 
 urlpatterns = [
     path("api/health", core_views.health),
@@ -14,5 +15,7 @@ urlpatterns = [
     path("api/matches/<str:match_id>", match_views.match_detail),
     path("api/matches/<str:match_id>/balls", match_views.ball_list),
     path("api/matches/<str:match_id>/simulate", match_views.simulate),
+    path("api/matches/<str:match_id>/predictions", prediction_views.predictions),
+    path("api/matches/<str:match_id>/leaderboard", prediction_views.match_leaderboard),
     path("django-admin/", admin.site.urls),
 ]
