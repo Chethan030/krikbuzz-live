@@ -37,7 +37,10 @@ node scripts/loadtest.mjs "wss://krikbuzz-live.opik.net/ws?matchId=demo" --clien
 ```
 Node 22, no packages. It opens 50 sockets, listens for live balls and prints the worst and average ball delay (receive time − ball `created_at`), the spread between the first and last fan for the same ball (immune to clock skew), and any missed, duplicate or out-of-order `seq`. It prints PASS and exits 0 only if every client connected, no seq was missed or out of order and the worst delay is ≤ 1 s; otherwise FAIL, exit 1. Without `since` it starts from the current `last_seq`, so it measures live delivery, not replay. Opening 50 TLS connections over the internet can take a second or more, and a ball made during that warm-up reaches the slower clients as replay. So delay and spread are timed only for balls after every client is connected (+1 s), while the missed/out-of-order checks still cover every ball.
 
-Production run (from a laptop, 26 Dec 2026, `wss://www.krikbuzz-live.opik.net`): 50/50 clients, 12 balls, 0 missed / out of order / duplicate, worst delay 354 ms (avg 105 ms), worst spread 243 ms, PASS.
+Production runs (from a laptop, 26 Dec 2026), 50 clients for 30 s each:
+
+- `wss://krikbuzz-live.opik.net` (main link): 50/50 clients, 12 balls, 0 missed / out of order / duplicate, worst delay 109 ms (avg 86 ms), worst spread 23 ms, PASS.
+- `wss://www.krikbuzz-live.opik.net`: 50/50 clients, 12 balls, 0 missed / out of order / duplicate, worst delay 354 ms (avg 105 ms), worst spread 243 ms, PASS.
 
 ## Deploy (one Ubuntu 24.04 EC2 server)
 Nginx (HTTPS, WebSocket upgrade on `/ws`) → Daphne under systemd → local PostgreSQL + Redis. Files are in `deploy/`.
