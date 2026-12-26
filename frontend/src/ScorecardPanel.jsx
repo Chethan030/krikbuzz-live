@@ -22,56 +22,58 @@ export default function ScorecardPanel({ cards, liveInnings }) {
         ))}
       </div>
 
-      <table className="sc full">
-        <caption className="sr-only">Batting, {card.batting}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Batter</th>
-            <th scope="col" className="how">
-              <span className="sr-only">Status</span>
-            </th>
-            <th scope="col">R</th>
-            <th scope="col">B</th>
-            <th scope="col">4s</th>
-            <th scope="col">6s</th>
-            <th scope="col">SR</th>
-          </tr>
-        </thead>
-        <tbody>
-          {card.batters.map((p) => (
-            <tr key={p.name}>
-              <th scope="row">{p.name}</th>
-              <td className="how">
-                {p.out ? `out · bowler ${p.outBowler}` : card.innings === liveInnings ? 'batting' : 'not out'}
-              </td>
-              <td className="strong">{p.runs}</td>
-              <td>{p.balls}</td>
-              <td>{p.fours}</td>
-              <td>{p.sixes}</td>
-              <td>{p.sr}</td>
+      <div className="table-scroll">
+        <table className="sc full">
+          <caption className="sr-only">Batting, {card.batting}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Batter</th>
+              <th scope="col" className="how">
+                <span className="sr-only">Status</span>
+              </th>
+              <th scope="col">R</th>
+              <th scope="col">B</th>
+              <th scope="col">4s</th>
+              <th scope="col">6s</th>
+              <th scope="col">SR</th>
             </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">Extras</th>
-            <td className="how">
-              wd {card.extras.wides}, nb {card.extras.noballs}
-            </td>
-            <td className="strong">{card.extras.total}</td>
-            <td colSpan="4" />
-          </tr>
-          <tr className="total">
-            <th scope="row">Total</th>
-            <td className="how">
-              {card.total.overs} ov · RR {card.total.runRate.toFixed(2)}
-            </td>
-            <td colSpan="5">
-              {card.total.runs}/{card.total.wickets}
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+          </thead>
+          <tbody>
+            {card.batters.map((p) => (
+              <tr key={p.name}>
+                <th scope="row">{p.name}</th>
+                <td className="how">
+                  {p.out ? `out · bowler ${p.outBowler}` : card.innings === liveInnings ? 'batting' : 'not out'}
+                </td>
+                <td className="strong">{p.runs}</td>
+                <td>{p.balls}</td>
+                <td>{p.fours}</td>
+                <td>{p.sixes}</td>
+                <td>{p.sr}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Extras</th>
+              <td className="how">
+                wd {card.extras.wides}, nb {card.extras.noballs}
+              </td>
+              <td className="strong">{card.extras.total}</td>
+              <td colSpan="4" />
+            </tr>
+            <tr className="total">
+              <th scope="row">Total</th>
+              <td className="how">
+                {card.total.overs} ov · RR {card.total.runRate.toFixed(2)}
+              </td>
+              <td colSpan="5">
+                {card.total.runs}/{card.total.wickets}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
 
       {card.fow.length > 0 && (
         <p className="fow">
@@ -80,31 +82,33 @@ export default function ScorecardPanel({ cards, liveInnings }) {
         </p>
       )}
 
-      <table className="sc full">
-        <caption className="sr-only">Bowling against {card.batting}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Bowler</th>
-            <th scope="col">O</th>
-            <th scope="col">M</th>
-            <th scope="col">R</th>
-            <th scope="col">W</th>
-            <th scope="col">Econ</th>
-          </tr>
-        </thead>
-        <tbody>
-          {card.bowlers.map((p) => (
-            <tr key={p.name}>
-              <th scope="row">{p.name}</th>
-              <td>{p.overs}</td>
-              <td>{p.maidens}</td>
-              <td>{p.runs}</td>
-              <td className="strong">{p.wickets}</td>
-              <td>{p.econ}</td>
+      <div className="table-scroll">
+        <table className="sc full">
+          <caption className="sr-only">Bowling against {card.batting}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Bowler</th>
+              <th scope="col">O</th>
+              <th scope="col">M</th>
+              <th scope="col">R</th>
+              <th scope="col">W</th>
+              <th scope="col">Econ</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {card.bowlers.map((p) => (
+              <tr key={p.name}>
+                <th scope="row">{p.name}</th>
+                <td>{p.overs}</td>
+                <td>{p.maidens}</td>
+                <td>{p.runs}</td>
+                <td className="strong">{p.wickets}</td>
+                <td>{p.econ}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

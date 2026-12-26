@@ -27,69 +27,73 @@ export default function LivePanel({ latest, card, cycle, aiLines }) {
 
   return (
     <div className="live-panel">
-      <table className="sc">
-        <caption className="sr-only">Batters at the crease</caption>
-        <thead>
-          <tr>
-            <th scope="col">Batter</th>
-            <th scope="col">R</th>
-            <th scope="col">B</th>
-            <th scope="col">4s</th>
-            <th scope="col">6s</th>
-            <th scope="col">SR</th>
-          </tr>
-        </thead>
-        <tbody>
-          {atCrease.map((p) => (
-            <tr key={p.name}>
-              <th scope="row">
-                {p.name}
-                {p.name === striker && <span aria-label="faced the latest ball"> *</span>}
-              </th>
-              <td className="strong">{p.runs}</td>
-              <td>{p.balls}</td>
-              <td>{p.fours}</td>
-              <td>{p.sixes}</td>
-              <td>{p.sr}</td>
-            </tr>
-          ))}
-          {latest.is_wicket && (
-            <tr>
-              <th scope="row" className="muted">
-                New batter
-              </th>
-              <td colSpan="5" className="muted">
-                walking in…
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-
-      {bowler && (
+      <div className="table-scroll">
         <table className="sc">
-          <caption className="sr-only">Current bowler</caption>
+          <caption className="sr-only">Batters at the crease</caption>
           <thead>
             <tr>
-              <th scope="col">Bowler</th>
-              <th scope="col">O</th>
-              <th scope="col">M</th>
+              <th scope="col">Batter</th>
               <th scope="col">R</th>
-              <th scope="col">W</th>
-              <th scope="col">Econ</th>
+              <th scope="col">B</th>
+              <th scope="col">4s</th>
+              <th scope="col">6s</th>
+              <th scope="col">SR</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <th scope="row">{bowler.name}</th>
-              <td>{bowler.overs}</td>
-              <td>{bowler.maidens}</td>
-              <td>{bowler.runs}</td>
-              <td className="strong">{bowler.wickets}</td>
-              <td>{bowler.econ}</td>
-            </tr>
+            {atCrease.map((p) => (
+              <tr key={p.name}>
+                <th scope="row">
+                  {p.name}
+                  {p.name === striker && <span aria-label="faced the latest ball"> *</span>}
+                </th>
+                <td className="strong">{p.runs}</td>
+                <td>{p.balls}</td>
+                <td>{p.fours}</td>
+                <td>{p.sixes}</td>
+                <td>{p.sr}</td>
+              </tr>
+            ))}
+            {latest.is_wicket && (
+              <tr>
+                <th scope="row" className="muted">
+                  New batter
+                </th>
+                <td colSpan="5" className="muted">
+                  walking in…
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
+      </div>
+
+      {bowler && (
+        <div className="table-scroll">
+          <table className="sc">
+            <caption className="sr-only">Current bowler</caption>
+            <thead>
+              <tr>
+                <th scope="col">Bowler</th>
+                <th scope="col">O</th>
+                <th scope="col">M</th>
+                <th scope="col">R</th>
+                <th scope="col">W</th>
+                <th scope="col">Econ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{bowler.name}</th>
+                <td>{bowler.overs}</td>
+                <td>{bowler.maidens}</td>
+                <td>{bowler.runs}</td>
+                <td className="strong">{bowler.wickets}</td>
+                <td>{bowler.econ}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="muted small">* faced the latest ball</p>
 
