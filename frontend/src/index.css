@@ -78,3 +78,11 @@ button.link { background: none; color: var(--brand); text-decoration: underline;
 .board th, .board td { text-align: left; padding: 0.35rem 0.25rem; border-bottom: 1px solid #eef2f0; }
 .board th { color: var(--muted); font-weight: 600; }
 .board tr.me { background: #ddf5e8; font-weight: 600; }
+.chat { display: grid; gap: 0.5rem; margin-top: 1rem; }
+.chat h2 { margin: 0; }
+.chat-list { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow-y: auto; }
+.chat-list li { padding: 0.35rem 0; border-bottom: 1px solid #eef2f0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.chat-list li.mine-msg strong { color: var(--accent); }
+.chat-form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center; }
+.chat-form .counter { grid-column: 1 / -1; text-align: right; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

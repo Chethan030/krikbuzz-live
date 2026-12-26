@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from './api'
+import Chat from './Chat'
 import Predictions from './Predictions'
 import useMatchFeed from './useMatchFeed'
 
@@ -124,6 +125,7 @@ export default function LiveMatch({ matchId = 'demo', user }) {
         )}
       </section>
       <Predictions matchId={matchId} user={user} refreshKey={refreshKey} />
+      <Chat key={matchId} matchId={matchId} user={user} />
     </>
   )
 }
