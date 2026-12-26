@@ -7,6 +7,8 @@ from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.db import close_old_connections
 
+from ai import commentary
+
 from .engine import DEMO_ID, advance, broadcast
 from .lock import LocalLock, RedisLock
 
@@ -52,6 +54,7 @@ async def run(lock, interval=INTERVAL, max_balls=None):
                 try:
                     msgs = await sync_to_async(_advance_one)()
                     await broadcast(DEMO_ID, msgs)
+                    commentary.schedule(DEMO_ID, msgs)  # background: the feed never waits for the LLM
                     produced += len(msgs)
                 except Exception:  # keep the loop alive; a DB/Redis hiccup should not stop the match
                     log.exception("simulator tick failed")

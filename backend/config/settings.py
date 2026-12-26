@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "matches",
     "predictions",
     "chat",
+    "ai",
 ]
 
 MIDDLEWARE = [
@@ -97,6 +98,8 @@ AUTH_USER_MODEL = "accounts.User"
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "groq").lower()  # groq | gemini
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 LLM_MODEL = os.environ.get("LLM_MODEL", "")  # empty = provider default
+# Background AI commentary for new balls (set to 0 to keep only the template lines).
+COMMENTARY_ENABLED = os.environ.get("COMMENTARY_ENABLED", "1").lower() not in ("0", "false", "no")
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},

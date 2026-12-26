@@ -3,6 +3,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
 from accounts.permissions import IsAdminRole
+from ai import commentary
 
 from .engine import DEMO_ID, advance, broadcast_sync, get_demo_match
 from .models import Ball, Match
@@ -61,4 +62,5 @@ def simulate(request, match_id):
         return Response({"detail": "count must be between 1 and 30."}, status=400)
     msgs = advance(match_id, count)
     broadcast_sync(match_id, msgs)
+    commentary.schedule(match_id, msgs)
     return Response({"balls": msgs}, status=status.HTTP_201_CREATED)
