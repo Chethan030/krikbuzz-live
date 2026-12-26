@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, getToken, setToken } from './api'
 import AuthForm from './AuthForm'
 import LiveMatch from './LiveMatch'
+import Loader from './Loader'
 import SketchBackdrop from './SketchBackdrop'
 import { hrefFor, parseRoute } from './route'
 
@@ -96,7 +97,7 @@ export default function App() {
       </header>
       <main>
         {loading ? (
-          <p aria-busy="true">Loading…</p>
+          <Loader label="Loading…" />
         ) : route === 'login' && !user ? (
           <section className="login-page">
             <AuthForm onAuth={onAuth} />

@@ -6,6 +6,7 @@ import { api } from './api'
 import AskMatch from './AskMatch'
 import Chat from './Chat'
 import LivePanel from './LivePanel'
+import Loader from './Loader'
 import Predictions from './Predictions'
 import Scoreboard from './Scoreboard'
 import ScorecardPanel from './ScorecardPanel'
@@ -85,9 +86,7 @@ export default function LiveMatch({ matchId = 'demo', user }) {
               Could not load the match: {error}
             </p>
           ) : !latest || !liveCard ? (
-            <p className="muted" aria-busy={status === 'connecting'}>
-              {status === 'connecting' ? 'Loading match…' : 'Waiting for the first ball…'}
-            </p>
+            <Loader label={status === 'connecting' ? 'Loading match…' : 'Waiting for the first ball…'} />
           ) : (
             <>
               <div className="tabs" role="tablist" aria-label="Match views">

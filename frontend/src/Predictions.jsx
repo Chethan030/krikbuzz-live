@@ -4,6 +4,7 @@
 // and we refetch both lists then (no extra WebSocket messages needed).
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import Loader from './Loader'
 
 const BUCKETS = ['0-5', '6-10', '11+']
 
@@ -73,7 +74,7 @@ export default function Predictions({ matchId, user, refreshKey }) {
       <section className="card game" aria-labelledby="predict-title">
         <h2 id="predict-title">Predict the next over</h2>
         {!open ? (
-          <p className="muted small">Loading…</p>
+          <Loader size="small" />
         ) : (
           <>
             <p className="small">
