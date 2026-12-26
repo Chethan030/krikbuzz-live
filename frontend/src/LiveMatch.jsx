@@ -68,7 +68,9 @@ export default function LiveMatch({ matchId = 'demo', user }) {
         </div>
 
         {status === 'error' ? (
-          <p className="error">Could not load the match: {error}</p>
+          <p className="error" role="alert">
+            Could not load the match: {error}
+          </p>
         ) : !latest ? (
           <p className="muted" aria-busy={status === 'connecting'}>
             {status === 'connecting' ? 'Loading match…' : 'Waiting for the first ball…'}
@@ -106,7 +108,11 @@ export default function LiveMatch({ matchId = 'demo', user }) {
             <button onClick={simulate} disabled={busy}>
               {busy ? 'Bowling…' : 'Simulate ball'}
             </button>
-            {simError && <p className="error">{simError}</p>}
+            {simError && (
+              <p className="error" role="alert">
+                {simError}
+              </p>
+            )}
           </div>
         )}
 

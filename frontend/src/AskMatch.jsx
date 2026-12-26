@@ -69,7 +69,11 @@ export default function AskMatch({ matchId, user }) {
               </button>
             ))}
           </div>
-          {error && <p className="error">{error}</p>}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
           {result && (
             <div className={result.refused ? 'answer refused' : 'answer'} aria-live="polite">
               <p className="muted small">Q: {result.question}</p>

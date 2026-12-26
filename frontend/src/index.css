@@ -94,3 +94,18 @@ button.link { background: none; color: var(--brand); text-decoration: underline;
 .answer { border-left: 3px solid var(--brand); padding: 4px 10px; margin-top: 8px; }
 .answer p { margin: 2px 0; }
 .answer.refused { border-left-color: var(--muted, #888); }
+
+/* Small phones: tighter padding, stack rows that would squeeze */
+@media (max-width: 480px) {
+  main { padding: 0.5rem; }
+  .card { padding: 1rem; }
+  .topbar h1 { font-size: 1rem; }
+  .score strong { font-size: 1.6rem; }
+  .ask-form { flex-direction: column; }
+  .mine li { grid-template-columns: 1fr 3rem 5.5rem; font-size: 0.85rem; }
+  .feed li { grid-template-columns: 2.25rem auto 1fr; }
+}
+/* Respect users who turn off motion */
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
