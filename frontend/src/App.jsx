@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, getToken, setToken } from './api'
 import AuthForm from './AuthForm'
+import LiveMatch from './LiveMatch'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -41,15 +42,22 @@ export default function App() {
         {loading ? (
           <p aria-busy="true">Loading…</p>
         ) : user ? (
-          <section className="card">
-            <h2>Welcome, {user.name}</h2>
-            <p>
-              Signed in as {user.email} ({user.role})
-            </p>
-            <button onClick={logout}>Log out</button>
-          </section>
+          <>
+            <div className="userbar">
+              <p>
+                Hi <strong>{user.name}</strong> <span className="muted small">({user.role})</span>
+              </p>
+              <button className="link" onClick={logout}>
+                Log out
+              </button>
+            </div>
+            <LiveMatch matchId="demo" user={user} />
+          </>
         ) : (
-          <AuthForm onAuth={onAuth} />
+          <>
+            <LiveMatch matchId="demo" user={null} />
+            <AuthForm onAuth={onAuth} />
+          </>
         )}
       </main>
     </>
