@@ -93,6 +93,15 @@ fan POST /ask {question}
 - **Number check on commentary:** a line with any number that is not in the ball's facts is thrown away and the template is used, so the AI cannot invent a score.
 - **Circuit breaker:** after an LLM error we skip the LLM for 60 s and use templates, so an outage costs one timeout, not one per ball.
 
+## Testing and load (M7)
+- **Unit and feature tests** per app (scoring, replay, predictions, chat, AI) run on SQLite + the in-memory channel layer, so `pytest` needs no services.
+- **Contract tests** (`backend/contract`) treat the server as a black box and hit every grader path exactly as written, over HTTP and WebSocket.
+- **Load test** (`scripts/loadtest.mjs`): N WebSocket clients join `/ws` at the current `last_seq` and record when each ball arrives.
+  - *delay* = arrival − `created_at` (includes clock skew between machines);
+  - *spread* = last fan − first fan for the same seq (same clock, so no skew): it shows fan-out cost;
+  - *missed* = any seq between the first and last seen that a client never got. PASS needs 0 missed, 0 out of order, worst delay ≤ 1 s.
+- **What breaks first at large scale:** one Daphne process holds every socket and one Redis channel group fans out to all of them, so CPU on that process and group send time grow with fans. Next steps would be several Daphne processes behind Nginx (Redis already shares groups between them), then a CDN or pub/sub tier for read-only fans.
+
 ## Trade-offs
 - **DRF token auth over JWT:** tokens live in the DB, so logout/revoke is a row delete; one lookup per request is fine at this scale.
 - **SQLite + in-memory channel layer locally, Postgres + Redis in production:** chosen by env vars, so tests need no services.
@@ -110,3 +119,5 @@ fan POST /ask {question}
 - **Commentary on a background thread, not a task queue (Celery):** no extra service to run; the ball is already broadcast before the thread starts. Cost: a restart drops queued lines (those balls keep their template line), and with a backlog > 5 we skip the LLM to keep up.
 - **Separate `/ws/commentary` socket:** same reason as chat, `/ws` must stay ball-only. The page swaps a ball's template line when its AI line arrives (matched by seq).
 - **LLM as a classifier, Python as the calculator:** answers are always correct for the stored data and injection can at worst pick the wrong stat, never a fake number. Cost: only the 10 listed questions can be answered.
+- **Load test in plain Node, not k6/Locust:** Node 22 has `WebSocket` built in, so anyone can run it with no install. Cost: one machine can only simulate a few thousand sockets.
+- **Report spread as well as delay:** delay across two machines depends on their clocks; spread uses one clock, so it is the trustworthy fan-out number.
