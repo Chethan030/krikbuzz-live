@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, getToken, setToken } from './api'
 import AuthForm from './AuthForm'
 import LiveMatch from './LiveMatch'
+import SketchBackdrop from './SketchBackdrop'
 import { hrefFor, parseRoute } from './route'
 
 function useHashRoute() {
@@ -63,13 +64,15 @@ export default function App() {
 
   return (
     <>
+      <SketchBackdrop />
       <header className="topbar">
         <a className="brand" href={hrefFor('match')}>
           Krikbuzz Live
         </a>
         <nav className="nav" aria-label="Main">
           <span className={`pill ${health === 'ok' ? 'ok' : 'bad'}`} aria-live="polite">
-            Server: {health}
+            <span className="pill-label">Server: </span>
+            {health}
           </span>
           {loading ? null : user ? (
             <>
