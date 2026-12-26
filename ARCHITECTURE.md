@@ -22,7 +22,7 @@ One origin serves the UI, API and WebSocket, so there is no CORS setup and the c
 | Ball | match, seq (unique per match), cycle, innings, over, ball_in_over, runs, extras, extra_type, is_legal, is_wicket, commentary, score_runs/wickets/legal_balls, target | Score after the ball is stored on the ball, so any ball can be shown alone; only the last 3 cycles are kept |
 | Prediction | user, match, cycle, innings, over (0-based), bucket, over_runs, points | DB unique on (user, match, cycle, innings, over); points NULL = not scored yet; pruned with old cycles |
 | Score | user, match, points, predictions, exact | One row per fan per match, the leaderboard; survives pruning |
-| ChatMessage | user, match, text, created_at | _M5_ |
+| ChatMessage | user, match, text (≤ 280), created_at | index (match, -id) for "last 50"; about 500 kept per match, older pruned on insert |
 | CommentaryCache | content_hash, text | _M6_; one LLM call per distinct ball |
 
 ## Live feed (M2 + M3)
@@ -58,6 +58,20 @@ advance() saves the last ball of an over (ends_over = true), same transaction:
 - **Idempotent scoring:** only rows with `points IS NULL` are scored, so running `score_over` twice adds nothing.
 - **Leaderboard refresh:** ball messages carry `ends_over`; the UI refetches the board and its picks when the over changes or ends. No extra WebSocket message types, so the grader's "every message is a ball" rule holds.
 
+## Chat (M5)
+```
+fan POST /chat {text}
+   │ 401 not logged in · 404 unknown match · 400 empty / not text / > 280 chars
+   │ rate limit: Redis ZSET rl:chat:<user>, Lua script (drop > 10 s old, count, add) → 429 + Retry-After
+   │ moderation: word list (normalise leetspeak, s p a c i n g, repeats) → 422
+   │             else LLM (Groq/Gemini, message wrapped in <msg>, reply ALLOW/BLOCK) → 422
+   │ INSERT ChatMessage; prune old ones
+   ▼ on commit: group_send "chat_<match>" → every /ws/chat socket gets {"type":"chat",...} → 201
+```
+- **Rate limit before moderation:** a spammer cannot burn LLM calls, and blocked messages still count toward the 5.
+- **Lua script:** remove-old, count and add run as one atomic step in Redis, so two quick requests (even on two servers) cannot both take the last slot.
+- **Prompt injection:** the message is sent as data inside `<msg>` tags with `<`/`>` replaced, the system prompt says to ignore instructions in it, and only an exact `BLOCK` reply blocks.
+
 ## Trade-offs
 - **DRF token auth over JWT:** tokens live in the DB, so logout/revoke is a row delete; one lookup per request is fine at this scale.
 - **SQLite + in-memory channel layer locally, Postgres + Redis in production:** chosen by env vars, so tests need no services.
@@ -69,3 +83,6 @@ advance() saves the last ball of an over (ends_over = true), same transaction:
 - **Admin simulate shares the same lock-the-row path:** manual and automatic balls interleave safely in one seq order.
 - **Score table instead of summing predictions:** the leaderboard is one indexed query, and points survive when old cycles' predictions are pruned. Cost: two writes per scored over, kept in one transaction.
 - **Scoring inside the ball transaction:** a ball and its scores commit together, so a crash can never leave an over half scored. Cost: a slightly longer lock on the last ball of an over (one UPDATE per over).
+- **Separate `/ws/chat` socket:** the contract says every `/ws` message is a ball with an increasing seq; mixing chat in would break that. Cost: two sockets per open page.
+- **Fail open on LLM and Redis errors:** if the LLM is slow (3 s timeout), down or replies oddly, or Redis is down, the message goes through; the word list still runs. Chat stays usable, at the price of weaker moderation during an outage.
+- **Approximate pruning:** deletes rows with id <= new id − 500 for the match; ids are global, so a match keeps up to 500, not exactly 500. One cheap DELETE, no count query.

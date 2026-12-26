@@ -49,6 +49,8 @@ Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_
 | fan | fan@krikbuzz.test |
 | fan | fan2@krikbuzz.test |
 
+Chat: `GET /api/matches/demo/chat` (last 50, public), `POST /api/matches/demo/chat {"text"}` (login, max 280 chars) and `wss://krikbuzz-live.opik.net/ws/chat?matchId=demo` for live messages (`{"type":"chat",...}`; kept off `/ws` so that socket stays ball-only). More than 5 messages in 10 s returns 429 with `Retry-After`; abuse returns 422. Moderation is a word list (catches leetspeak and spacing tricks) plus an optional LLM check: set `LLM_PROVIDER` (`groq` or `gemini`), `LLM_API_KEY` and optionally `LLM_MODEL` in `backend/.env`, then `sudo systemctl restart krikbuzz`. Without a key only the word list runs.
+
 ## Feature status
 | Item | Status |
 |---|---|
@@ -56,7 +58,7 @@ Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_
 | M2 Ball feed (seq, runs, wickets, legal-ball overs, run rate) | Done |
 | M3 Realtime + replay (no gaps, no duplicates, auto reconnect) | Done |
 | M4 Predictions + leaderboard (next over, locked when it starts, 10/3 points, live board) | Done |
-| M5 Chat + moderation | Not started |
+| M5 Chat + moderation (realtime, 5 per 10 s → 429, word list + LLM → 422) | Done |
 | M6 AI commentary + ask | Not started |
 | M7 Quality | In progress |
 | Deploy (HTTPS, Nginx, systemd, test WebSocket) | Done, live and verified (admin + fan login) |
@@ -67,3 +69,4 @@ Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_
 - Claude Code wrote the deploy scripts (Nginx, systemd, setup/update) and the test WebSocket; I ran them on my server and checked the live URL.
 - Claude Code wrote the scoring rules, seeded demo script, simulator with Redis lock, `/ws` replay-then-live consumer and the scoreboard UI, plus tests for wides, no-balls, wickets, overs, looping and reconnect replay. Verified with the test suite and a local smoke test (Daphne + 2 simulators + Redis: reconnect replay had no gaps or duplicates, second simulator waited on the lock).
 - Claude Code wrote M4: the `predictions` app (row lock + DB unique constraint, idempotent scoring inside the ball transaction, leaderboard) and the prediction panel UI, with tests for late, duplicate, future and invalid predictions, scoring and pruning. Verified with the backend test suite, frontend lint and build.
+- Claude Code wrote M5: the `chat` app (Redis sliding-window rate limit in Lua with in-memory fallback, word list + LLM moderation, `/ws/chat` consumer), a small Groq/Gemini client in `core/llm.py`, and the chat panel UI, with tests for 401/400/404, 429 and window sliding, word-list and leetspeak blocks, mocked LLM BLOCK/ALLOW/error, prompt injection, and WebSocket push. Verified with the backend test suite (Redis tests ran against local Redis), frontend lint and build, and a local smoke test (5 × 201, 6th 429, abuse 422).
