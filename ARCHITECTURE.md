@@ -102,7 +102,14 @@ fan POST /ask {question}
   - *missed* = any seq between the first and last seen that a client never got. PASS needs 0 missed, 0 out of order, worst delay ≤ 1 s.
 - **What breaks first at large scale:** one Daphne process holds every socket and one Redis channel group fans out to all of them, so CPU on that process and group send time grow with fans. Next steps would be several Daphne processes behind Nginx (Redis already shares groups between them), then a CDN or pub/sub tier for read-only fans.
 
+## Match page UI
+- `GET /api/matches` gives the teams and `overs_per_innings`; the page then keeps the last 300 balls from `/ws` (asking for 150 of replay on first load, enough for one 127-ball loop).
+- `frontend/src/scorecard.js` turns those ball messages into everything on screen: batting and bowling cards, extras, fall of wickets, partnership, overs, the chase equation and the result. It is plain functions with `node --test` tests, so the React parts only draw.
+- Layout: score band on top, then Live / Scorecard tabs (`role="tablist"`, arrow keys); predictions, ask and chat sit in a side column on wide screens and stack below on phones.
+
 ## Trade-offs
+- **Scorecard worked out in the browser, not a new API:** the ball messages already hold batter, bowler, runs, extras and wicket, so no new endpoint or table was needed and the contract stayed the same. Cost: every browser repeats the sums (about 130 balls, so cheap).
+- **No dismissal type or non-striker stored:** the card says "out · bowler X" rather than "c X b Y", and `*` marks who faced the latest ball, not the striker for the next one. Adding them would mean new ball fields and a new script.
 - **DRF token auth over JWT:** tokens live in the DB, so logout/revoke is a row delete; one lookup per request is fine at this scale.
 - **SQLite + in-memory channel layer locally, Postgres + Redis in production:** chosen by env vars, so tests need no services.
 - **No trailing slashes (`APPEND_SLASH=False`):** graders call exact paths; a redirect would break POSTs.
