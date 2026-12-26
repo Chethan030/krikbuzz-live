@@ -54,10 +54,9 @@ export default function App() {
             <LiveMatch matchId="demo" user={user} />
           </>
         ) : (
-          <>
-            <LiveMatch matchId="demo" user={null} />
+          <LiveMatch matchId="demo" user={null}>
             <AuthForm onAuth={onAuth} />
-          </>
+          </LiveMatch>
         )}
       </main>
     </>
