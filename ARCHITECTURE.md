@@ -23,7 +23,7 @@ One origin serves the UI, API and WebSocket, so there is no CORS setup and the c
 | Prediction | user, match, cycle, innings, over (0-based), bucket, over_runs, points | DB unique on (user, match, cycle, innings, over); points NULL = not scored yet; pruned with old cycles |
 | Score | user, match, points, predictions, exact | One row per fan per match, the leaderboard; survives pruning |
 | ChatMessage | user, match, text (≤ 280), created_at | index (match, -id) for "last 50"; about 500 kept per match, older pruned on insert |
-| CommentaryCache | content_hash, text | _M6_; one LLM call per distinct ball |
+| CommentaryCache | key (sha256 of the ball facts), text (≤ 200), created_at | One LLM call per distinct ball; the looping demo replays the same balls, so later loops hit the cache |
 
 ## Live feed (M2 + M3)
 ```
@@ -72,6 +72,27 @@ fan POST /chat {text}
 - **Lua script:** remove-old, count and add run as one atomic step in Redis, so two quick requests (even on two servers) cannot both take the last slot.
 - **Prompt injection:** the message is sent as data inside `<msg>` tags with `<`/`>` replaced, the system prompt says to ignore instructions in it, and only an exact `BLOCK` reply blocks.
 
+## AI commentary and ask (M6)
+```
+ball written ─► broadcast on /ws (template line in the ball)   ← the feed never waits for AI
+      └─► commentary.schedule(): 1 background thread
+            facts = only this ball's data (bowler, batter, runs, extras, wicket, score)
+            cache hit? ─► use it
+            else LLM (if key, circuit closed, backlog ≤ 5) ─► clean_line: 1 line, ≤ 160 chars,
+                 no < >, every number must appear in the facts ─► save in CommentaryCache
+            else template line
+            ─► save Ball.commentary ─► group_send "commentary_<match>" ─► /ws/commentary {seq, text}
+
+fan POST /ask {question}
+   │ 401 · 404 · 400 empty / > 300 chars · 429 (10 per 60 s, rl:ask:<user>)
+   │ classify: LLM sees the question escaped inside <question>, must reply JSON {"intent","player"}
+   │           intent must be one of 10 fixed ones, player must be a real player; else keyword fallback
+   ▼ compute(intent) in Python from this loop's Ball rows ─► {"answer","intent","refused"}
+```
+- **Numbers never come from the LLM in ask:** the reply only names an intent; extra keys (like a made-up `"answer"`) are ignored. Unknown intent or player → polite refusal.
+- **Number check on commentary:** a line with any number that is not in the ball's facts is thrown away and the template is used, so the AI cannot invent a score.
+- **Circuit breaker:** after an LLM error we skip the LLM for 60 s and use templates, so an outage costs one timeout, not one per ball.
+
 ## Trade-offs
 - **DRF token auth over JWT:** tokens live in the DB, so logout/revoke is a row delete; one lookup per request is fine at this scale.
 - **SQLite + in-memory channel layer locally, Postgres + Redis in production:** chosen by env vars, so tests need no services.
@@ -86,3 +107,6 @@ fan POST /chat {text}
 - **Separate `/ws/chat` socket:** the contract says every `/ws` message is a ball with an increasing seq; mixing chat in would break that. Cost: two sockets per open page.
 - **Fail open on LLM and Redis errors:** if the LLM is slow (3 s timeout), down or replies oddly, or Redis is down, the message goes through; the word list still runs. Chat stays usable, at the price of weaker moderation during an outage.
 - **Approximate pruning:** deletes rows with id <= new id − 500 for the match; ids are global, so a match keeps up to 500, not exactly 500. One cheap DELETE, no count query.
+- **Commentary on a background thread, not a task queue (Celery):** no extra service to run; the ball is already broadcast before the thread starts. Cost: a restart drops queued lines (those balls keep their template line), and with a backlog > 5 we skip the LLM to keep up.
+- **Separate `/ws/commentary` socket:** same reason as chat, `/ws` must stay ball-only. The page swaps a ball's template line when its AI line arrives (matched by seq).
+- **LLM as a classifier, Python as the calculator:** answers are always correct for the stored data and injection can at worst pick the wrong stat, never a fake number. Cost: only the 10 listed questions can be answered.
