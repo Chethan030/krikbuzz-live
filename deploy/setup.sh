@@ -51,7 +51,10 @@ CSRF_TRUSTED_ORIGINS=https://$DOMAIN
 DATABASE_URL=postgres://krikbuzz:$DB_PASS@127.0.0.1:5432/krikbuzz
 REDIS_URL=redis://127.0.0.1:6379/0
 SEED_PASSWORD=Krikbuzz@2026
+# Optional AI (chat moderation, commentary). Without a key the app uses word list / templates.
+# LLM_PROVIDER=groq
 # LLM_API_KEY=
+# LLM_MODEL=
 ENV
   chmod 600 "$ENV_FILE"
   echo "Wrote $ENV_FILE"

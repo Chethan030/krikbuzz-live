@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "core",
     "matches",
     "predictions",
+    "chat",
 ]
 
 MIDDLEWARE = [
@@ -91,6 +92,11 @@ else:
     CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 
 AUTH_USER_MODEL = "accounts.User"
+
+# LLM for chat moderation and AI commentary. Key from env only; everything works without it (fallbacks).
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "groq").lower()  # groq | gemini
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
+LLM_MODEL = os.environ.get("LLM_MODEL", "")  # empty = provider default
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
