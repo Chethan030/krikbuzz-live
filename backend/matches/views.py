@@ -7,6 +7,7 @@ from ai import commentary
 
 from .engine import DEMO_ID, advance, broadcast_sync, get_demo_match
 from .models import Ball, Match
+from .script import OVERS_PER_INNINGS
 
 
 def match_summary(match):
@@ -16,6 +17,7 @@ def match_summary(match):
         "team_a": match.team_a,
         "team_b": match.team_b,
         "cycle": match.current_cycle,
+        "overs_per_innings": OVERS_PER_INNINGS,  # lets the scorecard show balls left and required rate
         "last_seq": match.last_seq,
         "last_ball": last.to_message() if last else None,
     }

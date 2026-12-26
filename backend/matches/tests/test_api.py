@@ -24,6 +24,7 @@ def test_matches_list_includes_demo():
     assert r.status_code == 200
     demo = r.json()["matches"][0]
     assert demo["id"] == "demo" and demo["last_seq"] == 0 and demo["last_ball"] is None
+    assert demo["overs_per_innings"] == 10
 
 
 def test_advance_gives_increasing_seq_and_ball_shape():
