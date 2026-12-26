@@ -120,4 +120,5 @@ fan POST /ask {question}
 - **Separate `/ws/commentary` socket:** same reason as chat, `/ws` must stay ball-only. The page swaps a ball's template line when its AI line arrives (matched by seq).
 - **LLM as a classifier, Python as the calculator:** answers are always correct for the stored data and injection can at worst pick the wrong stat, never a fake number. Cost: only the 10 listed questions can be answered.
 - **Load test in plain Node, not k6/Locust:** Node 22 has `WebSocket` built in, so anyone can run it with no install. Cost: one machine can only simulate a few thousand sockets.
+- **Don't time warm-up balls in the load test:** a ball made while clients are still connecting reaches the slow ones as replay, so its delay is their connect time, not fan-out. The first production run reported a 4.7 s worst delay for this reason (avg 402 ms, 0 missed). Cost: the first ball or so is only checked for gaps, not timed.
 - **Report spread as well as delay:** delay across two machines depends on their clocks; spread uses one clock, so it is the trustworthy fan-out number.
