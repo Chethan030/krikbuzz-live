@@ -52,31 +52,34 @@ def _client():
     return _redis
 
 
-def _check_redis(key, t):
+def _check_redis(key, t, limit, window):
     now_ms = int(t * 1000)
-    wait_ms = _client().eval(LUA, 1, key, now_ms, int(WINDOW * 1000), LIMIT, f"{now_ms}-{uuid.uuid4().hex}")
+    wait_ms = _client().eval(LUA, 1, key, now_ms, int(window * 1000), limit, f"{now_ms}-{uuid.uuid4().hex}")
     return int(wait_ms) / 1000.0
 
 
-def _check_memory(key, t):
+def _check_memory(key, t, limit, window):
     with _mem_lock:
         q = _mem[key]
-        while q and q[0] <= t - WINDOW:
+        while q and q[0] <= t - window:
             q.popleft()
-        if len(q) < LIMIT:
+        if len(q) < limit:
             q.append(t)
             return 0.0
-        return max(0.001, q[0] + WINDOW - t)
+        return max(0.001, q[0] + window - t)
 
 
-def hit(user_id):
-    """Record one message attempt. Returns 0 if allowed, else seconds until the next one is allowed."""
-    key = f"rl:chat:{user_id}"
+def hit(user_id, scope="chat", limit=LIMIT, window=WINDOW):
+    """Record one attempt. Returns 0 if allowed, else seconds until the next one is allowed.
+
+    `scope` keeps separate windows per feature (chat messages, ask-the-match questions).
+    """
+    key = f"rl:{scope}:{user_id}"
     t = now()
     if settings.REDIS_URL:
         try:
-            return _check_redis(key, t)
+            return _check_redis(key, t, limit, window)
         except Exception:  # Redis down: let chat keep working rather than block everyone
             log.exception("rate limit: redis unavailable, allowing message")
             return 0.0
-    return _check_memory(key, t)
+    return _check_memory(key, t, limit, window)
