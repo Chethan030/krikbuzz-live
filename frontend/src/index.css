@@ -65,3 +65,16 @@ button.link { background: none; color: var(--brand); text-decoration: underline;
 .comm { font-size: 0.9rem; }
 .userbar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
 .userbar p { margin: 0; }
+.game { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+.game h2, .game p { margin: 0; }
+.buckets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.bucket { background: #eef2f0; color: inherit; border: 2px solid transparent; }
+.bucket.picked { border-color: var(--brand); background: #ddf5e8; }
+.bucket:disabled { cursor: not-allowed; }
+.ok-text { color: #11643c; margin: 0; }
+.mine { list-style: none; margin: 0; padding: 0; }
+.mine li { display: grid; grid-template-columns: 1fr 3.5rem 7rem; gap: 0.5rem; padding: 0.35rem 0; border-bottom: 1px solid #eef2f0; font-size: 0.9rem; }
+.board { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.board th, .board td { text-align: left; padding: 0.35rem 0.25rem; border-bottom: 1px solid #eef2f0; }
+.board th { color: var(--muted); font-weight: 600; }
+.board tr.me { background: #ddf5e8; font-weight: 600; }
