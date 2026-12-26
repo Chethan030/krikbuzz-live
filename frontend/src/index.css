@@ -17,7 +17,19 @@ body { margin: 0; }
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: 0.75rem 1rem; background: var(--brand); color: #fff;
 }
-.topbar h1 { font-size: 1.15rem; margin: 0; }
+.topbar { position: sticky; top: 0; z-index: 10; flex-wrap: wrap; }
+.brand { color: #fff; font-weight: 800; font-size: 1.15rem; text-decoration: none; letter-spacing: 0.01em; }
+.nav { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.nav-user { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; }
+.nav-role { opacity: 0.75; font-size: 0.8rem; }
+.nav-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0.4rem 0.85rem;
+  border: 1px solid rgb(255 255 255 / 0.45); border-radius: 999px; background: transparent;
+  color: #fff; font: inherit; font-weight: 600; font-size: 0.9rem; text-decoration: none; cursor: pointer;
+}
+.nav-btn:hover, .nav-btn[aria-current='page'] { background: rgb(255 255 255 / 0.15); }
+.login-page { max-width: 24rem; margin: 2rem auto; display: grid; gap: 1rem; }
+.login-page .back { color: var(--brand); justify-self: center; }
 main { max-width: 72rem; margin: 0 auto; padding: 1rem; }
 .card { background: var(--card); border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
 .card h2 { margin-top: 0; font-size: 1.2rem; }

@@ -18,7 +18,7 @@ const TABS = [
   { id: 'scorecard', label: 'Scorecard' },
 ]
 
-export default function LiveMatch({ matchId = 'demo', user, children }) {
+export default function LiveMatch({ matchId = 'demo', user }) {
   const { match, balls, latest, status, error } = useMatchFeed(matchId)
   const aiLines = useCommentary(matchId) // seq -> AI line, arrives a moment after the ball
   const [simError, setSimError] = useState('')
@@ -125,7 +125,6 @@ export default function LiveMatch({ matchId = 'demo', user, children }) {
         <Predictions matchId={matchId} user={user} refreshKey={refreshKey} />
         <AskMatch matchId={matchId} user={user} />
         <Chat key={matchId} matchId={matchId} user={user} />
-        {children}
       </aside>
     </div>
   )

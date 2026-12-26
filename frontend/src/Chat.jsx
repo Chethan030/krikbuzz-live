@@ -134,7 +134,9 @@ export default function Chat({ matchId, user }) {
           </span>
         </form>
       ) : (
-        <p className="muted small">Log in to chat.</p>
+        <p className="muted small">
+          <a href="#/login">Log in</a> to chat.
+        </p>
       )}
       {error && (
         <p className="error" role="alert">

@@ -44,7 +44,9 @@ export default function AskMatch({ matchId, user }) {
     <section className="card" aria-labelledby="ask-title">
       <h2 id="ask-title">Ask the match</h2>
       {!user ? (
-        <p className="muted small">Log in to ask questions about this match.</p>
+        <p className="muted small">
+          <a href="#/login">Log in</a> to ask questions about this match.
+        </p>
       ) : (
         <>
           <form className="ask-form" onSubmit={onSubmit}>

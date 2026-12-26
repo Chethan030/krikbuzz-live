@@ -94,7 +94,11 @@ export default function Predictions({ matchId, user, refreshKey }) {
                 </button>
               ))}
             </div>
-            {!user && <p className="muted small">Log in to play.</p>}
+            {!user && (
+              <p className="muted small">
+                <a href="#/login">Log in</a> to play.
+              </p>
+            )}
             {picked && !msg.text && <p className="muted small">You picked {picked.bucket}. Good luck!</p>}
           </>
         )}
