@@ -15,6 +15,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python manage.py seed
 .venv/bin/daphne -b 127.0.0.1 -p 8000 config.asgi:application
 
+# demo match simulator (terminal 3): one ball every 2.5 s, loops forever
+cd backend && .venv/bin/python manage.py run_simulator
+
 # frontend (terminal 2), hot reload on http://localhost:5173
 cd frontend && npm install && npm run dev
 ```
@@ -31,7 +34,9 @@ cd ~/krikbuzz-live && bash deploy/setup.sh krikbuzz-live.opik.net
 # every later deploy
 cd ~/krikbuzz-live && bash deploy/update.sh
 ```
-`setup.sh` adds 2 GB swap, installs packages, creates the database, writes `backend/.env` (secrets, never in git), configures Nginx + systemd and gets a Let's Encrypt certificate. Logs: `sudo journalctl -u krikbuzz -f`.
+`setup.sh` adds 2 GB swap, installs packages, creates the database, writes `backend/.env` (secrets, never in git), configures Nginx + systemd and gets a Let's Encrypt certificate. `update.sh` also installs two systemd services: `krikbuzz` (Daphne) and `krikbuzz-sim` (the demo simulator). Logs: `sudo journalctl -u krikbuzz -f` and `sudo journalctl -u krikbuzz-sim -f`.
+
+Live feed: `GET /api/matches/demo/balls?since=<seq>` and `wss://krikbuzz-live.opik.net/ws?matchId=demo&since=<seq>`. An admin can bowl extra balls with `POST /api/matches/demo/simulate` (optional body `{"count": 1-30}`), or with the "Simulate ball" button.
 
 Test WebSocket: `wss://krikbuzz-live.opik.net/ws/ping` sends `{"type":"hello"}` and echoes any JSON as `{"type":"pong","echo":...}`.
 
@@ -48,8 +53,8 @@ Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_
 | Item | Status |
 |---|---|
 | M1 Auth (fan/admin, Bearer tokens) | Done |
-| M2 Ball feed | Not started |
-| M3 Realtime + replay | Not started |
+| M2 Ball feed (seq, runs, wickets, legal-ball overs, run rate) | Done |
+| M3 Realtime + replay (no gaps, no duplicates, auto reconnect) | Done |
 | M4 Predictions + leaderboard | Not started |
 | M5 Chat + moderation | Not started |
 | M6 AI commentary + ask | Not started |
@@ -60,3 +65,4 @@ Created by `manage.py seed`. Locally the password is `Krikbuzz@2026` (set `SEED_
 ## AI usage log
 - Claude Code (Claude Opus) used to scaffold the project, auth and tests, following CLAUDE.md. All code reviewed and tested by me.
 - Claude Code wrote the deploy scripts (Nginx, systemd, setup/update) and the test WebSocket; I ran them on my server and checked the live URL.
+- Claude Code wrote the scoring rules, seeded demo script, simulator with Redis lock, `/ws` replay-then-live consumer and the scoreboard UI, plus tests for wides, no-balls, wickets, overs, looping and reconnect replay. Verified with the test suite and a local smoke test (Daphne + 2 simulators + Redis: reconnect replay had no gaps or duplicates, second simulator waited on the lock).
